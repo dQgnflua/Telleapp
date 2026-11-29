@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101318">
+<title>Telleapp</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#101318;--panel:#1b2028;--panel2:#242b35;--text:#f3f5f7;--muted:#9aa5b3;--green:#19a653;--red:#d94444;--accent:#f0a33a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh}
+.app{max-width:650px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:18px;font-weight:750;letter-spacing:.3px}.settings{border:0;background:var(--panel2);color:var(--text);font-size:22px;border-radius:12px;width:46px;height:46px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}.tab{white-space:nowrap;border:1px solid #39424f;background:var(--panel);color:var(--muted);border-radius:12px;padding:11px 15px;font-weight:650;font-size:14px}.tab.active{background:#35404e;color:#fff;border-color:#566578}
+.card{background:var(--panel);border:1px solid #2a313b;border-radius:22px;padding:18px}
+.count-card{text-align:center;padding:24px 16px 20px}.page-title{color:var(--muted);font-size:16px;font-weight:650;letter-spacing:1px;text-transform:uppercase}.count{font-size:clamp(64px,19vw,112px);font-weight:800;line-height:1.05;margin:9px 0;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.main-actions{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 0 4px}.btn{border:0;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:manipulation;user-select:none}.plus{width:min(54vw,220px);height:min(54vw,220px);max-height:220px;border-radius:28px;background:var(--green);font-size:clamp(42px,12vw,70px);box-shadow:0 6px 0 #087d37}.minus{width:min(34vw,140px);height:min(34vw,140px);max-height:140px;border-radius:23px;background:var(--red);font-size:clamp(28px,8vw,46px);box-shadow:0 5px 0 #a72b2b}.btn:active{transform:translateY(3px);box-shadow:none}
+.quick-label{text-align:center;color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 8px}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.qbtn{background:var(--panel2);border:1px solid #3a4553;border-radius:16px;min-height:76px;color:#fff;font-size:clamp(20px,6vw,30px);font-weight:750}
+.utility{display:flex;gap:9px}.util{flex:1;background:var(--panel2);border:1px solid #3a4553;color:var(--text);border-radius:13px;padding:12px;font-weight:650;font-size:14px}
+.footer{margin-top:auto;display:flex;justify-content:center;gap:7px;color:var(--muted);font-size:12px;padding-top:4px}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modal.open{display:flex}.sheet{width:min(650px,100%);max-height:92dvh;overflow:auto;background:#1b2028;border:1px solid #39424f;border-radius:22px;padding:18px 16px 24px}.sheet h2{margin:0 0 14px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}.field input{width:100%;background:#11151a;border:1px solid #414c5b;color:#fff;border-radius:12px;padding:13px;font-size:17px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sheet-actions{display:flex;gap:9px;margin-top:18px}.save{background:var(--green);border:0;color:white;border-radius:12px;padding:13px;font-weight:750;flex:1}.cancel{background:var(--panel2);border:1px solid #3a4553;color:white;border-radius:12px;padding:13px;flex:1}.hint{color:var(--muted);font-size:12px;margin-top:10px}
+@media(min-width:520px){.main-actions{gap:24px}.plus{width:220px;height:220px}.minus{width:140px;height:140px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand">🔢 Telleapp</div><button class="settings" id="openSettings" aria-label="Innstillinger">⚙</button></header>
+<nav class="tabs" id="tabs"></nav>
+<section class="card count-card"><div class="page-title" id="pageTitle">Påser</div><div class="count" id="count">0</div></section>
+<div class="main-actions"><button class="btn plus" id="plus" aria-label="Legg til">+2</button><button class="btn minus" id="minus" aria-label="Trekk fra">−2</button></div>
+<section><p class="quick-label">Hurtigtelling</p><div class="quick" id="quick"></div></section>
+<div class="utility"><button class="util" id="undo">↶ Angre</button><button class="util" id="reset">⟲ Nullstill side</button></div>
+<div class="footer">Tellingene lagres automatisk på denne enheten · fungerer offline</div>
+</div>
+<div class="modal" id="modal"><div class="sheet"><h2>Innstillinger</h2><div class="field"><label>Navn på denne siden</label><input id="name" maxlength="18"></div><div class="two"><div class="field"><label>Standard pluss</label><input id="pval" type="number" step="1"></div><div class="field"><label>Standard minus</label><input id="mval" type="number" step="1"></div></div><div class="field"><label>Fire hurtigknapper</label><div class="four"><input id="q0" type="number"><input id="q1" type="number"><input id="q2" type="number"><input id="q3" type="number"></div></div><div class="hint">Du kan endre verdiene når som helst. Hurtigknappene legger til verdien.</div><div class="sheet-actions"><button class="cancel" id="cancel">Avbryt</button><button class="save" id="save">Lagre</button></div></div></div>
+<script>
+const defaults=[
+ {name:"Side 1",plus:1,minus:1,quick:[1,2,3,5],count:0},
+ {name:"Side 2",plus:1,minus:1,quick:[1,2,3,5],count:0},
+ {name:"Side 3",plus:1,minus:1,quick:[1,2,3,5],count:0},
+ {name:"Side 4",plus:1,minus:1,quick:[1,2,3,5],count:0},
+ {name:"Side 5",plus:1,minus:1,quick:[1,2,3,5],count:0},
+ {name:"Side 6",plus:1,minus:1,quick:[1,2,3,5],count:0}
+];
+let data;try{data=JSON.parse(localStorage.getItem("telleapp-data"))||defaults}catch(e){data=defaults}
+data=defaults.map((d,i)=>({...d,...(data[i]||{}),quick:(data[i]?.quick||d.quick).slice(0,4),history:data[i]?.history||[]}));
+let active=0;
+const saveData=()=>localStorage.setItem("telleapp-data",JSON.stringify(data));
+const tabs=document.getElementById("tabs"),quick=document.getElementById("quick");
+function render(){
+ tabs.innerHTML="";data.forEach((d,i)=>{const b=document.createElement("button");b.className="tab"+(i===active?" active":"");b.textContent=d.name;b.onclick=()=>{active=i;render()};tabs.append(b)});
+ const d=data[active];document.getElementById("pageTitle").textContent=d.name;document.getElementById("count").textContent=d.count;
+ document.getElementById("plus").textContent="+"+d.plus;document.getElementById("minus").textContent="−"+d.minus;
+ quick.innerHTML="";d.quick.forEach((n,i)=>{const b=document.createElement("button");b.className="qbtn";b.textContent="+"+n;b.onclick=()=>add(Number(n));quick.append(b)});
+ saveData();
+}
+function add(n){const d=data[active];d.history.push(d.count);if(d.history.length>100)d.history.shift();d.count+=n;render()}
+document.getElementById("plus").onclick=()=>add(Number(data[active].plus));
+document.getElementById("minus").onclick=()=>add(-Math.abs(Number(data[active].minus)));
+document.getElementById("undo").onclick=()=>{const d=data[active];if(d.history.length){d.count=d.history.pop();render()}};
+document.getElementById("reset").onclick=()=>{if(confirm("Nullstille "+data[active].name+"?")){data[active].history.push(data[active].count);data[active].count=0;render()}};
+const modal=document.getElementById("modal");
+function open(){const d=data[active];document.getElementById("name").value=d.name;document.getElementById("pval").value=d.plus;document.getElementById("mval").value=d.minus;d.quick.forEach((n,i)=>document.getElementById("q"+i).value=n);modal.classList.add("open")}
+document.getElementById("openSettings").onclick=open;document.getElementById("cancel").onclick=()=>modal.classList.remove("open");
+document.getElementById("save").onclick=()=>{const d=data[active];d.name=document.getElementById("name").value.trim()||"Side "+(active+1);d.plus=Math.abs(Number(document.getElementById("pval").value)||1);d.minus=Math.abs(Number(document.getElementById("mval").value)||d.plus);d.quick=[0,1,2,3].map(i=>Math.abs(Number(document.getElementById("q"+i).value)||1));modal.classList.remove("open");render()};
+modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
